@@ -40,10 +40,17 @@
     })
     .then(function (j) {
       if (!j || !j.url) throw new Error('跳转地址为空');
-      go.href = j.url;
+      var to = '';
+      try { to = new URLSearchParams(location.search).get('to') || ''; } catch (e) { to = ''; }
+      var target = j.url;
+      if (to) {
+        if (to.charAt(0) !== '/') to = '/' + to;
+        target = j.url.replace(/\/+$/, '') + to;
+      }
+      go.href = target;
       meta.textContent = '更新于 ' + (j.updated || '未知时间') + ' · 若未自动跳转请点上方按钮';
       tip.textContent = '正在跳转…';
-      location.replace(j.url);
+      location.replace(target);
     })
     .catch(function (e) {
       tip.textContent = '获取最新地址失败：' + e.message;
